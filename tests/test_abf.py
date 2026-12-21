@@ -1,68 +1,58 @@
 import pytest
 
-from openabf import ABF, ADCChannel, AssociationTable, DACChannel, Sweep
-from openabf.errors import AssociationError, InvalidChannelError, InvalidSweepError
-
-ADC = [ADCChannel.from_symbol(n, f"in{n}", "mV") for n in range(2)]
-DAC = [DACChannel.from_symbol(0, "cmd", "pA")]
+from openabf import ABF, Tenure, Unit, UnitType
+from openabf.errors import DuplicateUnitError, InvalidUnitError
 
 
-def make(**kw):
-    return ABF(ADC, DAC, sample_rate_hz=20000, abf_id="demo", **kw)
+def make():
+    return ABF(
+        "Test ABF",
+        [
+            Unit.andel("A1", "owned", area_m2=60),
+            Unit.andel("A2", "rental", area_m2=80),
+            Unit.erhverv("E1", "rental", area_m2=100),
+            Unit.erhverv("E2", "owned"),
+        ],
+    )
 
 
-def test_defaults_pair_by_number():
+def test_container_and_lookup():
     abf = make()
-    assert abf.dac_for(0) == DAC[0] and abf.dac_for(1) is None
-    assert abf.adc(1) == ADC[1] and abf.dac(0) == DAC[0]
-    assert "demo" in repr(abf)
+    assert len(abf) == 4 and "A1" in abf and "Z" not in abf
+    assert abf.unit("E1").unit_type is UnitType.ERHVERV
+    assert [u.unit_id for u in abf] == ["A1", "A2", "E1", "E2"]
+    assert "Test ABF" in repr(abf)
+    with pytest.raises(InvalidUnitError):
+        abf.unit("Z")
 
 
-def test_sweeps():
+def test_duplicates_rejected():
     abf = make()
-    for n in range(3):
-        abf.add_sweep(Sweep(n, ADC[0], [0.0, 1.0], 20000))
-    abf.add_sweep(Sweep(0, ADC[1], [0.0], 20000))
-    assert abf.sweep_count == 3 and abf.sweep_numbers == [0, 1, 2]
-    assert [s.number for s in abf.sweeps_for(0)] == [0, 1, 2]
-    assert abf.sweep(1).channel == ADC[0]
-    assert abf.sweep(0, 1).n_samples == 1
-    assert len(abf.sweeps) == 4
+    with pytest.raises(DuplicateUnitError):
+        abf.add_unit(Unit.andel("A1", "rental"))
+    assert len(abf) == 4
 
 
-def test_sweep_errors():
-    abf = make(sweeps=[Sweep(0, ADC[0], [0.0], 1.0)])
-    with pytest.raises(InvalidSweepError):
-        abf.add_sweep(Sweep(0, ADC[0], [0.0], 1.0))
-    with pytest.raises(InvalidSweepError):
-        abf.add_sweep(Sweep(0, ADCChannel.from_symbol(5, "x", "mV"), [0.0], 1.0))
-    with pytest.raises(InvalidSweepError):
-        abf.sweep(9)
-    assert len(abf.sweeps) == 1
-
-
-def test_lookup_errors():
+def test_find_filters():
     abf = make()
-    for call in (abf.adc, abf.dac, abf.dac_for, abf.sweeps_for):
-        with pytest.raises(InvalidChannelError):
-            call(9)
+    assert [u.unit_id for u in abf.find("andel")] == ["A1", "A2"]
+    assert [u.unit_id for u in abf.find(tenure="rental")] == ["A2", "E1"]
+    assert [u.unit_id for u in abf.find("erhverv", Tenure.OWNED)] == ["E2"]
+    assert len(abf.find()) == 4
 
 
-def test_duplicate_channels_rejected():
-    with pytest.raises(InvalidChannelError):
-        ABF([ADC[0], ADC[0]], sample_rate_hz=1)
+def test_counts_and_area():
+    abf = make()
+    counts = abf.counts()
+    assert counts[(UnitType.ANDEL, Tenure.OWNED)] == 1
+    assert sum(counts.values()) == 4 and len(counts) == 4
+    assert abf.total_area_m2() == 240.0
+    assert abf.total_area_m2("andel") == 140.0
 
 
-def test_foreign_association_rejected():
-    other = ADCChannel.from_symbol(0, "other", "V")
-    table = AssociationTable.matching_numbers([other], [])
-    with pytest.raises(AssociationError):
-        make(associations=table)
-
-
-def test_custom_association_and_rate():
-    table = AssociationTable.from_pairs(ADC, DAC, {1: 0})
-    abf = make(associations=table)
-    assert abf.dac_for(1) == DAC[0] and abf.dac_for(0) is None
-    with pytest.raises(InvalidSweepError):
-        ABF(ADC, sample_rate_hz=0)
+def test_remove_unit():
+    abf = make()
+    assert abf.remove_unit("A1").unit_id == "A1"
+    assert len(abf) == 3
+    with pytest.raises(InvalidUnitError):
+        abf.remove_unit("A1")

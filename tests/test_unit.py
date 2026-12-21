@@ -1,75 +1,52 @@
-import numpy as np
 import pytest
 
-from openabf.errors import IncompatibleUnitsError
-from openabf.units import Unit, UnitType
+from openabf import Tenure, Unit, UnitType
+from openabf.errors import InvalidUnitError
+from openabf.units.unit_parsing import parse_tenure, parse_unit_type
 
 
-def test_from_symbol_parses_prefix_and_type():
-    unit = Unit.from_symbol("mV")
-    assert unit.unit_type is UnitType.VOLTAGE
-    assert (unit.base_symbol, unit.prefix) == ("V", "m")
-    assert unit.scale == pytest.approx(1e-3)
+def test_constructors_and_flags():
+    a = Unit.andel(" A1 ", "rental", area_m2=70)
+    assert a.unit_id == "A1" and a.unit_type is UnitType.ANDEL
+    assert a.is_rental and not a.is_owned and a.area_m2 == 70.0
+    e = Unit.erhverv("E1", Tenure.OWNED)
+    assert e.is_owned and e.unit_type.is_commercial
+    assert UnitType.ANDEL.is_residential
 
 
-@pytest.mark.parametrize(
-    "text, expected",
-    [
-        ("uA", "\u00b5A"),
-        ("\u03bcA", "\u00b5A"),
-        (" pA ", "pA"),
-        ("ohm", "\u03a9"),
-        ("MOhm", "M\u03a9"),
-        ("sec", "s"),
-    ],
-)
-def test_normalisation(text, expected):
-    assert Unit.from_symbol(text).symbol == expected
+def test_string_coercion_danish_aliases():
+    unit = Unit("X", "Erhverv", "LEJE")
+    assert unit.unit_type is UnitType.ERHVERV and unit.tenure is Tenure.RENTAL
+    assert parse_unit_type("andel") is UnitType.ANDEL
+    assert parse_tenure("ejer") is Tenure.OWNED
 
 
-def test_exact_match_beats_prefix():
-    assert Unit.from_symbol("min").unit_type is UnitType.TIME
-    assert Unit.from_symbol("Pa").unit_type is UnitType.PRESSURE
-    assert Unit.from_symbol("mmHg").unit_type is UnitType.PRESSURE
+def test_copies_are_new_objects():
+    unit = Unit.andel("A1", "owned")
+    assert unit.with_tenure("rental").is_rental and unit.is_owned
+    assert unit.with_type("erhverv").unit_type is UnitType.ERHVERV
+    assert str(unit) == "A1 (andel, owned)"
 
 
-def test_unknown_unit():
-    unit = Unit.from_symbol("widgets")
-    assert not unit.is_known and unit.scale == 1.0
-    assert unit.is_compatible_with(Unit.from_symbol("widgets"))
-    assert not unit.is_compatible_with(Unit.from_symbol("gadgets"))
+@pytest.mark.parametrize("bad", ["", "  ", None, 5])
+def test_invalid_id(bad):
+    with pytest.raises(InvalidUnitError):
+        Unit(bad, UnitType.ANDEL, Tenure.OWNED)
 
 
-def test_convert_scalar_and_array():
-    mv, v = Unit.from_symbol("mV"), Unit.from_symbol("V")
-    assert mv.convert(50.0, v) == pytest.approx(0.05)
-    np.testing.assert_allclose(v.convert(np.array([1.0, 2.0]), mv), [1000, 2000])
+@pytest.mark.parametrize("area", [0, -3, float("nan"), float("inf")])
+def test_invalid_area(area):
+    with pytest.raises(InvalidUnitError):
+        Unit.andel("A", "owned", area_m2=area)
 
 
-def test_incompatible_conversion_raises():
-    with pytest.raises(IncompatibleUnitsError):
-        Unit.from_symbol("mV").convert(1.0, Unit.from_symbol("pA"))
+def test_unknown_type_or_tenure():
+    with pytest.raises(InvalidUnitError):
+        Unit("A", "villa", "owned")
+    with pytest.raises(InvalidUnitError):
+        Unit("A", "andel", "lease")
 
 
-def test_reference_and_reference_conversion():
-    assert Unit.reference(UnitType.CURRENT).symbol == "A"
-    pa = Unit.from_symbol("pA")
-    assert pa.to_reference(1.0) == pytest.approx(1e-12)
-    assert pa.from_reference(1e-12) == pytest.approx(1.0)
-    with pytest.raises(KeyError):
-        Unit.reference(UnitType.UNKNOWN)
-
-
-def test_invalid_construction():
-    with pytest.raises(ValueError):
-        Unit("", UnitType.VOLTAGE)
-    with pytest.raises(ValueError):
-        Unit("V", UnitType.VOLTAGE, scale=0)
-    with pytest.raises(ValueError):
-        Unit.from_symbol("  ")
-
-
-def test_frozen_and_hashable():
-    assert Unit.from_symbol("mV") == Unit.from_symbol("mV")
-    assert len({Unit.from_symbol("mV"), Unit.from_symbol("mV")}) == 1
-    assert str(Unit.from_symbol("mV")) == "mV"
+def test_equality_hash():
+    assert Unit.andel("A", "owned") == Unit.andel("A", "owned")
+    assert len({Unit.andel("A", "owned"), Unit.andel("A", "owned")}) == 1

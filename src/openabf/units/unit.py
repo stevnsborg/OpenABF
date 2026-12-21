@@ -1,97 +1,64 @@
-"""A unit of measurement."""
+"""A housing unit in the association."""
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass
-from typing import TypeVar
+from dataclasses import dataclass, replace
 
-from openabf.units import unit_conversion
-from openabf.units.unit_catalog import reference_symbol
-from openabf.units.unit_parsing import parse_unit
+from openabf.units import unit_helpers
+from openabf.units.tenure import Tenure
+from openabf.units.unit_parsing import parse_tenure, parse_unit_type
 from openabf.units.unit_type import UnitType
-
-T = TypeVar("T")
 
 
 @dataclass(frozen=True)
 class Unit:
-    """A (possibly SI-prefixed) unit such as ``mV`` or ``pA``.
-
-    Prefer the :meth:`from_symbol` constructor over calling the class
-    directly; it fills in all fields from the unit catalogue.
+    """One unit: an andel or erhverv unit that is owned or rented out.
 
     Attributes:
-        symbol: Full symbol, e.g. ``"mV"``.
-        unit_type: Physical quantity measured.
-        base_symbol: Symbol without prefix, e.g. ``"V"``.
-        prefix: SI prefix, e.g. ``"m"`` (empty if none).
-        scale: Multiplier converting a value in this unit to the reference
-            unit of its type (``mV`` -> ``1e-3``).
+        unit_id: Identifier unique within the association.
+        unit_type: :class:`UnitType` (andel or erhverv).
+        tenure: :class:`Tenure` (owned or rental).
+        area_m2: Floor area in square metres, if known.
+        address: Free-text address.
     """
 
-    symbol: str
+    unit_id: str
     unit_type: UnitType
-    base_symbol: str = ""
-    prefix: str = ""
-    scale: float = 1.0
+    tenure: Tenure
+    area_m2: float | None = None
+    address: str = ""
 
     def __post_init__(self) -> None:
-        if not isinstance(self.symbol, str) or not self.symbol:
-            raise ValueError("unit symbol must be a non-empty string")
-        if not (math.isfinite(self.scale) and self.scale > 0):
-            raise ValueError(f"unit scale must be positive and finite: {self.scale}")
-        if not self.base_symbol:
-            object.__setattr__(self, "base_symbol", self.symbol[len(self.prefix) :])
-
-    # -- constructors -----------------------------------------------------
+        object.__setattr__(self, "unit_id", unit_helpers.validate_unit_id(self.unit_id))
+        object.__setattr__(self, "unit_type", parse_unit_type(self.unit_type))
+        object.__setattr__(self, "tenure", parse_tenure(self.tenure))
+        object.__setattr__(self, "area_m2", unit_helpers.validate_area(self.area_m2))
 
     @classmethod
-    def from_symbol(cls, symbol: str) -> Unit:
-        """Parse ``symbol`` (e.g. ``"mV"``, ``"uA"``, ``"ohm"``) into a unit.
-
-        Unrecognised symbols yield a unit of type ``UNKNOWN``.
-        """
-        text, unit_type, base, prefix, scale = parse_unit(symbol)
-        return cls(text, unit_type, base, prefix, scale)
+    def andel(cls, unit_id: str, tenure: Tenure | str, **kw) -> Unit:
+        """Create an andel unit."""
+        return cls(unit_id, UnitType.ANDEL, tenure, **kw)
 
     @classmethod
-    def reference(cls, unit_type: UnitType) -> Unit:
-        """Return the unprefixed reference unit of ``unit_type`` (e.g. ``V``).
-
-        Raises:
-            KeyError: If ``unit_type`` has no reference unit.
-        """
-        return cls.from_symbol(reference_symbol(unit_type))
-
-    # -- queries ----------------------------------------------------------
+    def erhverv(cls, unit_id: str, tenure: Tenure | str, **kw) -> Unit:
+        """Create an erhverv unit."""
+        return cls(unit_id, UnitType.ERHVERV, tenure, **kw)
 
     @property
-    def is_known(self) -> bool:
-        """``True`` if the unit was found in the catalogue."""
-        return self.unit_type.is_known
+    def is_owned(self) -> bool:
+        return self.tenure is Tenure.OWNED
 
-    def is_compatible_with(self, other: Unit) -> bool:
-        """Whether values can be converted between this unit and ``other``."""
-        return unit_conversion.are_compatible(self, other)
+    @property
+    def is_rental(self) -> bool:
+        return self.tenure is Tenure.RENTAL
 
-    # -- conversion -------------------------------------------------------
+    def with_tenure(self, tenure: Tenure | str) -> Unit:
+        """Return a copy with a different tenure."""
+        return replace(self, tenure=tenure)
 
-    def factor_to(self, target: Unit) -> float:
-        """Multiplier converting values in this unit into ``target``."""
-        return unit_conversion.conversion_factor(self, target)
-
-    def convert(self, value: T, target: Unit) -> T:
-        """Convert a scalar or array from this unit to ``target``."""
-        return unit_conversion.convert_value(value, self, target)
-
-    def to_reference(self, value: T) -> T:
-        """Convert ``value`` to the reference unit of this unit's type."""
-        return value * self.scale  # type: ignore[operator]
-
-    def from_reference(self, value: T) -> T:
-        """Convert ``value`` from the reference unit into this unit."""
-        return value / self.scale  # type: ignore[operator]
+    def with_type(self, unit_type: UnitType | str) -> Unit:
+        """Return a copy with a different unit type."""
+        return replace(self, unit_type=unit_type)
 
     def __str__(self) -> str:
-        return self.symbol
+        return f"{self.unit_id} ({self.unit_type}, {self.tenure})"

@@ -1,4 +1,4 @@
-"""The central ABF recording model."""
+"""The ABF housing association."""
 
 from openabf.abf.abf import ABF
 

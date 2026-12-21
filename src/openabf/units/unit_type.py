@@ -1,4 +1,4 @@
-"""The physical quantity a unit measures."""
+"""What kind of unit a housing unit is."""
 
 from __future__ import annotations
 
@@ -6,27 +6,20 @@ from enum import Enum
 
 
 class UnitType(Enum):
-    """Physical quantity measured by a :class:`~openabf.units.unit.Unit`.
+    """Kind of housing unit in the association."""
 
-    The enum value is a short human readable name. Reference (SI) symbols and
-    parsing rules live in :mod:`openabf.units.unit_catalog`.
-    """
-
-    VOLTAGE = "voltage"
-    CURRENT = "current"
-    RESISTANCE = "resistance"
-    CONDUCTANCE = "conductance"
-    CAPACITANCE = "capacitance"
-    TIME = "time"
-    FREQUENCY = "frequency"
-    PRESSURE = "pressure"
-    DIMENSIONLESS = "dimensionless"
-    UNKNOWN = "unknown"
+    ANDEL = "andel"
+    ERHVERV = "erhverv"
 
     @property
-    def is_known(self) -> bool:
-        """``True`` unless this is :attr:`UNKNOWN`."""
-        return self is not UnitType.UNKNOWN
+    def is_residential(self) -> bool:
+        """``True`` for andel (co-operative housing) units."""
+        return self is UnitType.ANDEL
+
+    @property
+    def is_commercial(self) -> bool:
+        """``True`` for erhverv (commercial) units."""
+        return self is UnitType.ERHVERV
 
     def __str__(self) -> str:
         return self.value
