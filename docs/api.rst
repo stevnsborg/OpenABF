@@ -17,3 +17,6 @@ API reference
 
 .. automodule:: openabf.errors
    :members:
+
+.. automodule:: openabf.ois
+   :members:

@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 
 from openabf.abf import abf_helpers as helpers
+from openabf.ois import OISClient
+from openabf.ois import ois_mapping as ois
 from openabf.units import Tenure, Unit, UnitType
 from openabf.units.unit_parsing import parse_tenure, parse_unit_type
 
@@ -22,6 +24,32 @@ class ABF:
         self._units: dict[str, Unit] = {}
         for unit in units:
             self.add_unit(unit)
+
+    @classmethod
+    def from_bfe(
+        cls,
+        name: str,
+        bfe_numbers: Iterable[int | str],
+        client: OISClient,
+        default_tenure: Tenure | str = Tenure.OWNED,
+    ) -> ABF:
+        """Build an association from BFE numbers by looking each up in OIS.
+
+        Each BFE becomes one unit whose id is the BFE number. Residential
+        usage codes give andel units, all others erhverv. Tenure is rental
+        if OIS marks the property as let out, owned if not, and
+        ``default_tenure`` when OIS is silent.
+
+        Raises:
+            OISLookupError: If a BFE number is malformed or unknown.
+            DuplicateUnitError: If a BFE number is listed twice.
+        """
+        fallback = parse_tenure(default_tenure)
+        bfes = ois.normalize_bfes(bfe_numbers)  # validate all before any lookup
+        return cls(
+            name,
+            (ois.unit_from_record(client.lookup(b), fallback) for b in bfes),
+        )
 
     # -- mutation ---------------------------------------------------------
 

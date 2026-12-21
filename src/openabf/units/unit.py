@@ -20,6 +20,7 @@ class Unit:
         tenure: :class:`Tenure` (owned or rental).
         area_m2: Floor area in square metres, if known.
         address: Free-text address.
+        bfe: BFE number of the property, if known.
     """
 
     unit_id: str
@@ -27,6 +28,7 @@ class Unit:
     tenure: Tenure
     area_m2: float | None = None
     address: str = ""
+    bfe: int | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "unit_id", unit_helpers.validate_unit_id(self.unit_id))

@@ -22,6 +22,15 @@ abf.counts()                   # units per (type, tenure)
 abf.total_area_m2("erhverv")   # 110.0
 ```
 
+Build an association straight from BFE numbers via an OIS client:
+
+```python
+abf = ABF.from_bfe("My association", [1001, 1002, 2001], my_ois_client)
+```
+
+`my_ois_client` is any object with `lookup(bfe) -> OISRecord` (see
+`openabf.ois`); `InMemoryOISClient` is included for tests and offline use.
+
 Types and tenures accept enums (`UnitType`, `Tenure`) or text, including the
 Danish words `ejer` and `leje`.
 
