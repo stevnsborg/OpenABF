@@ -10,10 +10,7 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
-.ipynb_checkpoints/
 .DS_Store
 
 # Sphinx
 docs/_build/
-docs/tutorials/
-docs/jupyter_execute/

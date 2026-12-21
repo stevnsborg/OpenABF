@@ -1,11 +1,29 @@
 # OpenABF
 
-Open-source Python library for reading Axon Binary Format (`.abf`)
-electrophysiology files. OpenABF re-implements parts of the
-[pyABF](https://github.com/swharden/pyABF) API.
+Open-source Python library modelling an ABF housing association and its
+units. Every unit is either **andel** or **erhverv**, and is either **owned**
+or **rental**.
 
-> **Status:** pre-alpha. The package skeleton is in place; file reading
-> features are being added in follow-up pull requests.
+> **Status:** pre-alpha. The core data model is in place; persistence and
+> reporting features will follow.
+
+## Quick start
+
+```python
+from openabf import ABF, Unit
+
+abf = ABF("My association")
+abf.add_unit(Unit.andel("A1", "owned", area_m2=72))
+abf.add_unit(Unit.erhverv("E1", "rental", area_m2=110))
+
+abf.find("andel")              # all andel units
+abf.find(tenure="rental")      # all rental units
+abf.counts()                   # units per (type, tenure)
+abf.total_area_m2("erhverv")   # 110.0
+```
+
+Types and tenures accept enums (`UnitType`, `Tenure`) or text, including the
+Danish words `ejer` and `leje`.
 
 ## Installation
 
@@ -14,7 +32,7 @@ pip install openabf            # once released
 pip install -e ".[dev]"        # from a clone, with test and docs tooling
 ```
 
-Optional extras: `plot` (matplotlib), `test`, `docs`, `dev`.
+Optional extras: `test`, `docs`, `dev`.
 
 ## Development
 
@@ -24,12 +42,6 @@ ruff check .                            # lint
 sphinx-build -b html docs docs/_build/html   # build the docs
 ```
 
-Tutorial notebooks live in [`notebooks/`](notebooks) and are rendered into
-the Sphinx documentation.
-
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE).
-
-OpenABF is an independent project and is not affiliated with pyABF. pyABF is
-MIT-licensed; any code derived from it keeps its original copyright notice.

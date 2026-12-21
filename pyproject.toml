@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "openabf"
 dynamic = ["version"]
-description = "Open-source Python library for reading Axon Binary Format (ABF) electrophysiology files, inspired by pyABF."
+description = "Python model of an ABF housing association and its units (andel/erhverv, owned/rental)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "OpenABF contributors" }]
-keywords = ["abf", "axon", "electrophysiology", "patch-clamp", "neuroscience", "pyabf"]
+keywords = ["abf", "housing", "andel", "erhverv", "association"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
@@ -24,19 +24,16 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     "Typing :: Typed",
 ]
-dependencies = ["numpy>=1.21"]
+dependencies = []
 
 [project.optional-dependencies]
-plot = ["matplotlib>=3.5"]
 test = ["pytest>=7", "pytest-cov>=4"]
 docs = [
     "sphinx>=7",
     "furo",
-    "myst-nb>=1.0",
     "sphinx-copybutton",
-    "matplotlib>=3.5",
 ]
-dev = ["openabf[plot,test,docs]", "ruff", "build", "twine"]
+dev = ["openabf[test,docs]", "ruff", "build", "twine"]
 
 [project.urls]
 Homepage = "https://github.com/stevnsborg/OpenABF"
@@ -50,7 +47,7 @@ path = "src/openabf/__init__.py"
 packages = ["src/openabf"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/docs", "/notebooks", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+include = ["/src", "/tests", "/docs", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
