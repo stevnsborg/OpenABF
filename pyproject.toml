@@ -7,7 +7,7 @@ name = "openabf"
 dynamic = ["version"]
 description = "Open-source Python library for reading Axon Binary Format (ABF) electrophysiology files, inspired by pyABF."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "OpenABF contributors" }]
@@ -16,7 +16,6 @@ classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

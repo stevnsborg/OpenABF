@@ -1,7 +1,7 @@
 Installation
 ============
 
-OpenABF supports Python 3.9 and newer.
+OpenABF supports Python 3.10 and newer.
 
 .. code-block:: bash
 
