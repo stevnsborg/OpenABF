@@ -1,8 +1,7 @@
 API reference
 =============
 
-.. automodule:: openabf
-   :members:
+.. module:: openabf
 
 .. autoclass:: openabf.abf.abf.ABF
    :members:

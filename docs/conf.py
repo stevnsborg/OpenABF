@@ -1,8 +1,5 @@
 """Sphinx configuration for OpenABF."""
 
-import shutil
-from pathlib import Path
-
 import openabf
 
 project = "OpenABF"
@@ -17,7 +14,6 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
-    "myst_nb",
     "sphinx_copybutton",
 ]
 
@@ -28,24 +24,9 @@ napoleon_google_docstring = False
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "numpy": ("https://numpy.org/doc/stable", None),
 }
 
-source_suffix = {".rst": "restructuredtext", ".md": "myst-nb", ".ipynb": "myst-nb"}
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "jupyter_execute"]
-
-# Notebooks are the source of truth in ../notebooks and are copied into the
-# docs tree (docs/tutorials, git-ignored) so Sphinx can render them.
-nb_execution_mode = "off"  # switch to "auto" once tutorials use real data
-nb_execution_timeout = 120
-
-_here = Path(__file__).parent
-_src, _dst = _here.parent / "notebooks", _here / "tutorials"
-if _dst.exists():
-    shutil.rmtree(_dst)
-_dst.mkdir()
-for _nb in [*sorted(_src.glob("*.ipynb")), _src / "index.md"]:
-    shutil.copy2(_nb, _dst / _nb.name)
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 html_theme = "furo"
 html_title = f"OpenABF {version}"

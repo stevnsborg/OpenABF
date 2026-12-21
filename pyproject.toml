@@ -24,19 +24,16 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     "Typing :: Typed",
 ]
-dependencies = ["numpy>=1.21"]
+dependencies = []
 
 [project.optional-dependencies]
-plot = ["matplotlib>=3.5"]
 test = ["pytest>=7", "pytest-cov>=4"]
 docs = [
     "sphinx>=7",
     "furo",
-    "myst-nb>=1.0",
     "sphinx-copybutton",
-    "matplotlib>=3.5",
 ]
-dev = ["openabf[plot,test,docs]", "ruff", "build", "twine"]
+dev = ["openabf[test,docs]", "ruff", "build", "twine"]
 
 [project.urls]
 Homepage = "https://github.com/stevnsborg/OpenABF"
@@ -50,7 +47,7 @@ path = "src/openabf/__init__.py"
 packages = ["src/openabf"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/docs", "/notebooks", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+include = ["/src", "/tests", "/docs", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
