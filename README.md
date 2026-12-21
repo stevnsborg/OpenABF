@@ -30,3 +30,6 @@ the Sphinx documentation.
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE).
+
+OpenABF is an independent project and is not affiliated with pyABF. pyABF is
+MIT-licensed; any code derived from it keeps its original copyright notice.
