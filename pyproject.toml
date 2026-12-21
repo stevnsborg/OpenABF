@@ -28,12 +28,13 @@ dependencies = ["numpy>=1.21"]
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.5"]
-test = ["pytest>=7", "pytest-cov>=4"]
+test = ["pytest>=7", "pytest-cov>=4", "pyabf"]  # pyabf: cross-check oracle only
 docs = [
     "sphinx>=7",
     "furo",
     "myst-nb>=1.0",
     "sphinx-copybutton",
+    "ipykernel",
     "matplotlib>=3.5",
 ]
 dev = ["openabf[plot,test,docs]", "ruff", "build", "twine"]
@@ -62,3 +63,6 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*" = ["E501"]

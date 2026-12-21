@@ -7,4 +7,6 @@ documentation and can be run locally with Jupyter.
 :maxdepth: 1
 
 01_getting_started
+02_reading_abf_files
+03_generating_abf_files
 ```
