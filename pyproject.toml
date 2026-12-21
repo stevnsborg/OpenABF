@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "openabf"
 dynamic = ["version"]
-description = "Open-source Python library for reading Axon Binary Format (ABF) electrophysiology files, inspired by pyABF."
+description = "Python model of an ABF housing association and its units (andel/erhverv, owned/rental)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "OpenABF contributors" }]
-keywords = ["abf", "axon", "electrophysiology", "patch-clamp", "neuroscience", "pyabf"]
+keywords = ["abf", "housing", "andel", "erhverv", "association"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
