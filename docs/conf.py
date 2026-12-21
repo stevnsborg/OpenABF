@@ -36,8 +36,9 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "jupyter_execute"]
 
 # Notebooks are the source of truth in ../notebooks and are copied into the
 # docs tree (docs/tutorials, git-ignored) so Sphinx can render them.
-nb_execution_mode = "off"  # switch to "auto" once tutorials use real data
+nb_execution_mode = "auto"  # run notebooks that have no stored outputs
 nb_execution_timeout = 120
+nb_execution_raise_on_error = True
 
 _here = Path(__file__).parent
 _src, _dst = _here.parent / "notebooks", _here / "tutorials"

@@ -15,5 +15,6 @@ OpenABF is an open-source Python library for reading Axon Binary Format
 
    installation
    tutorials/index
+   formats
    api
    contributing

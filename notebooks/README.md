@@ -7,6 +7,8 @@ before committing.
 | Notebook | Topic |
 | --- | --- |
 | `01_getting_started.ipynb` | Installing and importing OpenABF |
+| `02_reading_abf_files.ipynb` | Opening files, sweeps, channels, baseline subtraction |
+| `03_generating_abf_files.ipynb` | Creating ABF2 files with `write_abf` |
 
 Run locally:
 
